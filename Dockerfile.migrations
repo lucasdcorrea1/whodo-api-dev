@@ -1,0 +1,15 @@
+FROM ubuntu:22.04
+
+RUN apt-get update && apt-get install -y \
+    default-mysql-client \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /workspace
+
+COPY ./wait-for-it.sh /wait-for-it.sh
+RUN chmod +x /wait-for-it.sh
+
+COPY ./run-migrations.sh /run-migrations.sh
+RUN chmod +x /run-migrations.sh
+
+CMD ["/wait-for-it.sh", "db:3306", "--", "/run-migrations.sh"] 

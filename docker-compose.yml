@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: mydatabase
+      MYSQL_USER: myuser
+      MYSQL_PASSWORD: mypassword
+    ports:
+      - "3306:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+    networks:
+      - whodo-network
+
+  # Serviço de desenvolvimento que orquestra os builds
+  whodo-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      - REGISTRY_URL=whodogroup
+      - DOCKER_USERNAME=whodogroup
+      - DOCKER_PASSWORD=${DOCKER_PASSWORD}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ..:/workspace
+    networks:
+      - whodo-network
+
+networks:
+  whodo-network:
+    name: whodo-network
+    driver: bridge
+
+volumes:
+  dbdata: 

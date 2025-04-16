@@ -1,0 +1,248 @@
+version: '3.8'
+
+services:
+  db:
+    extends:
+      file: docker-compose.yml
+      service: db
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "myuser", "-pmypassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  auth:
+    image: whodogroup/whodo-api-auth:latest
+    environment:
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_USER=myuser
+      - DB_PASSWORD=mypassword
+      - DB_NAME=mydatabase
+      - JWT_SECRET=minhaSuperChaveSecreta@2025!
+      - JWT_ISSUER=GoModuleAuth
+      - JWT_AUDIENCE=clientes
+      - CORS_ORIGIN=http://localhost:3001
+    ports:
+      - "8050:8050"
+    networks:
+      - whodo-network
+    depends_on:
+      db:
+        condition: service_healthy
+
+  customer:
+    image: whodogroup/whodo-api-customer:latest
+    environment:
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_USER=myuser
+      - DB_PASSWORD=mypassword
+      - DB_NAME=mydatabase
+      - JWT_SECRET=minhaSuperChaveSecreta@2025!
+    ports:
+      - "8060:8060"
+    networks:
+      - whodo-network
+    depends_on:
+      - db
+      - auth
+
+  kanban:
+    image: whodogroup/whodo-api-kanban:latest
+    environment:
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_USER=myuser
+      - DB_PASSWORD=mypassword
+      - DB_NAME=mydatabase
+      - JWT_SECRET=minhaSuperChaveSecreta@2025!
+    ports:
+      - "8070:8070"
+    networks:
+      - whodo-network
+    depends_on:
+      - db
+      - auth
+
+  orders:
+    image: whodogroup/whodo-api-orders:latest
+    environment:
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_USER=myuser
+      - DB_PASSWORD=mypassword
+      - DB_NAME=mydatabase
+      - JWT_SECRET=minhaSuperChaveSecreta@2025!
+    ports:
+      - "8080:8080"
+    networks:
+      - whodo-network
+    depends_on:
+      - db
+      - auth
+
+  stock_group:
+    image: whodogroup/whodo-api-stock_group:latest
+    environment:
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_USER=myuser
+      - DB_PASSWORD=mypassword
+      - DB_NAME=mydatabase
+      - JWT_SECRET=minhaSuperChaveSecreta@2025!
+    ports:
+      - "8090:8090"
+    networks:
+      - whodo-network
+    depends_on:
+      - db
+      - auth
+
+  supplier:
+    image: whodogroup/whodo-api-supplier:latest
+    environment:
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_USER=myuser
+      - DB_PASSWORD=mypassword
+      - DB_NAME=mydatabase
+      - JWT_SECRET=minhaSuperChaveSecreta@2025!
+    ports:
+      - "8010:8010"
+    networks:
+      - whodo-network
+    depends_on:
+      - db
+      - auth
+
+  products:
+    image: whodogroup/whodo-api-products:latest
+    environment:
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_USER=myuser
+      - DB_PASSWORD=mypassword
+      - DB_NAME=mydatabase
+      - JWT_SECRET=minhaSuperChaveSecreta@2025!
+    ports:
+      - "8035:8035"
+    networks:
+      - whodo-network
+    depends_on:
+      - db
+      - auth
+
+  # categories:
+  #   image: whodogroup/whodo-api-categories:latest
+  #   environment:
+  #     - DB_HOST=db
+  #     - DB_PORT=3306
+  #     - DB_USER=myuser
+  #     - DB_PASSWORD=mypassword
+  #     - DB_NAME=mydatabase
+  #     - JWT_SECRET=minhaSuperChaveSecreta@2025!
+  #   ports:
+  #     - "8040:8040"
+  #   networks:
+  #     - whodo-network
+  #   depends_on:
+  #     - db
+  #     - auth
+
+  cdn:
+    image: whodogroup/whodo-api-cdn:latest
+    environment:
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_USER=myuser
+      - DB_PASSWORD=mypassword
+      - DB_NAME=mydatabase
+      - JWT_SECRET=minhaSuperChaveSecreta@2025!
+      - SPACES_ENDPOINT=s3.amazonaws.com
+      - SPACES_ACCESS_KEY=${SPACES_ACCESS_KEY}
+      - SPACES_SECRET_KEY=${SPACES_SECRET_KEY}
+      - SPACES_BUCKET=${SPACES_BUCKET}
+    ports:
+      - "8041:8041"
+    networks:
+      - whodo-network
+    depends_on:
+      - db
+      - auth
+
+  company:
+    image: whodogroup/whodo-api-company:latest
+    environment:
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_USER=myuser
+      - DB_PASSWORD=mypassword
+      - DB_NAME=mydatabase
+      - JWT_SECRET=minhaSuperChaveSecreta@2025!
+    ports:
+      - "8042:8042"
+    networks:
+      - whodo-network
+    depends_on:
+      - db
+      - auth
+
+  sectors:
+    image: whodogroup/whodo-api-sectors:latest
+    environment:
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_USER=myuser
+      - DB_PASSWORD=mypassword
+      - DB_NAME=mydatabase
+      - JWT_SECRET=minhaSuperChaveSecreta@2025!
+    ports:
+      - "8043:8043"
+    networks:
+      - whodo-network
+    depends_on:
+      - db
+      - auth
+
+  migrations:
+    build:
+      context: .
+      dockerfile: Dockerfile.migrations
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: myuser
+      DB_PASSWORD: mypassword
+      DB_NAME: mydatabase
+    volumes:
+      - ../whodo-api-dev/migrations:/workspace/whodo-api-dev/migrations:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - whodo-network
+
+  comments:
+    image: whodogroup/whodo-api-comments:latest
+    environment:
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_USER=myuser
+      - DB_PASSWORD=mypassword
+      - DB_NAME=mydatabase
+      - JWT_SECRET=minhaSuperChaveSecreta@2025!
+    ports:
+      - "8044:8044"
+    networks:
+      - whodo-network
+    depends_on:
+      - db
+      - auth
+
+networks:
+  whodo-network:
+    external: true
+
+volumes:
+  dbdata: 

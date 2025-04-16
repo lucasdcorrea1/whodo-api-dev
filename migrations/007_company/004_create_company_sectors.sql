@@ -1,0 +1,20 @@
+DROP TABLE IF EXISTS company_sectors; 
+
+CREATE TABLE IF NOT EXISTS company_sectors (
+  company_id BIGINT NOT NULL,
+  sector_id INT NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (company_id, sector_id),
+  CONSTRAINT fk_company 
+    FOREIGN KEY (company_id)
+    REFERENCES companies(id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT fk_sector 
+    FOREIGN KEY (sector_id)
+    REFERENCES sectors(id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+

@@ -1,0 +1,18 @@
+DROP TABLE IF EXISTS variants; 
+
+CREATE TABLE IF NOT EXISTS variants (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  product_id INT NOT NULL,
+  title VARCHAR(255),
+  price DECIMAL(10,2),
+  sku VARCHAR(100),
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+  -- Chave estrangeira:
+  CONSTRAINT fk_variants_product_id
+    FOREIGN KEY (product_id)
+    REFERENCES products(id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
+);

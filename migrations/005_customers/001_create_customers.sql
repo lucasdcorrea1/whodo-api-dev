@@ -1,0 +1,30 @@
+DROP TABLE IF EXISTS `customers`; 
+
+CREATE TABLE IF NOT EXISTS `customers` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `active` tinyint(1) NOT NULL,
+  `type` varchar(50) NOT NULL,
+  `name` varchar(100) NOT NULL,
+  `razao_social` varchar(100) DEFAULT NULL,
+  `first_name` varchar(100) NOT NULL,
+  `last_name` varchar(100) NOT NULL,
+  `generic_name` varchar(100) NOT NULL,
+  `email` varchar(150) NOT NULL,
+  `cnpj` varchar(20) DEFAULT NULL,
+  `state_registration` varchar(20) DEFAULT NULL,
+  `cpf` varchar(20) NOT NULL,
+  `birthday` date NOT NULL,
+  `phone_full_number` varchar(20) DEFAULT NULL,
+  `phone_area_code` varchar(10) DEFAULT NULL,
+  `phone_number` varchar(20) DEFAULT NULL,
+  `phone_formated_number` varchar(20) DEFAULT NULL,
+  `phone_whatsapp_link` varchar(255) DEFAULT NULL,
+  `newsletter` tinyint(1) NOT NULL,
+  `whatsapp` tinyint(1) NOT NULL,
+  `ip` varchar(45) NOT NULL,
+  `anonymized` tinyint(1) NOT NULL,
+  `created_at` datetime NOT NULL,
+  `updated_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uc_customer_email` (`email`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

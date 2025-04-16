@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS migration_versions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    version VARCHAR(255) NOT NULL,
+    applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_version (version)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci; 

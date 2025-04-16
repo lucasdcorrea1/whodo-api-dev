@@ -1,0 +1,23 @@
+DROP TABLE IF EXISTS products; 
+
+CREATE TABLE IF NOT EXISTS products (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
+  product_type VARCHAR(50) NOT NULL,
+  vendor VARCHAR(255),
+  status VARCHAR(50),
+  sku VARCHAR(100),
+  barcode VARCHAR(100),
+  price DECIMAL(10,2),
+  discount DECIMAL(10,2),
+  compare_at_price DECIMAL(10,2),
+  weight DECIMAL(10,2),
+  width DECIMAL(10,2),
+  height DECIMAL(10,2),
+  depth DECIMAL(10,2),
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  published_at DATETIME NULL,
+  show_in_store BOOLEAN DEFAULT FALSE,
+  free_shipping BOOLEAN DEFAULT FALSE
+);
