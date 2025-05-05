@@ -242,7 +242,7 @@ services:
 
 networks:
   whodo-network:
-    external: true
+    driver: bridge
 
 volumes:
   dbdata: 

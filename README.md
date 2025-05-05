@@ -10,8 +10,12 @@ REGISTRY_URL=seu-registry.com
 DOCKER_USERNAME=seu-usuario
 DOCKER_PASSWORD=sua-senha
 ```
+2. crie o whodo-network
 
-2. Inicie o ambiente de desenvolvimento:
+```
+docker network create whodo-network
+```
+3. Inicie o ambiente de desenvolvimento:
 ```bash
 docker-compose -f docker-compose.dev.yml up -d
 ```
@@ -63,6 +67,7 @@ docker exec whodo-dev /scripts/build-service.sh whodo-api-auth
 - Company: 8042
 - Sectors: 8043
 - Comments: 8044
+- purcheseOrder: 8045
 
 ## 📌 Notas
 - Certifique-se de ter acesso ao registry Docker configurado
