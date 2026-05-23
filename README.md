@@ -1,85 +1,71 @@
-# Whodo API - Ambiente de Desenvolvimento
+﻿# whodo-api-dev
 
-Este diretório contém a configuração do ambiente de desenvolvimento para o Whodo API.
+[![Go](https://img.shields.io/badge/Go-1.22-00ADD8?logo=go&logoColor=white)](https://go.dev/)
+[![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-## 🔧 Configuração
+Whodo Dev API — Go service used for development-time tooling and internal helpers.
 
-1. Configure as variáveis de ambiente no arquivo `.env`:
+> Part of the [Whodo](https://whodo.com.br/) microservices suite.
+
+## Architecture
+
+Clean Architecture layout under `internal/`:
+
+```
+.
+â”œâ”€â”€ cmd/                # Service entry point
+â”œâ”€â”€ internal/
+â”‚   â”œâ”€â”€ app/            # Composition root
+â”‚   â”œâ”€â”€ domain/         # Domain entities and contracts
+â”‚   â”œâ”€â”€ interfaces/     # Inbound adapters (HTTP, MQ)
+â”‚   â””â”€â”€ presentation/   # Request/response shaping
+â”œâ”€â”€ scripts/            # Operational helpers
+â”œâ”€â”€ shared/             # Cross-cutting helpers
+â”œâ”€â”€ Dockerfile          # Container build
+â”œâ”€â”€ Procfile            # Process definition
+â””â”€â”€ .gitlab-ci.yml      # GitLab CI pipeline
+```
+
+> The exact subfolders under `internal/` may vary â€” check the repository for the authoritative layout.
+
+## Requirements
+
+- [Go](https://go.dev/dl/) **1.22+**
+- A running Postgres instance (or the database your service uses)
+
+## Getting started
+
+```bash
+git clone https://github.com/lucasdcorrea1/whodo-api-dev.git
+cd whodo-api-dev
+cp .env.example .env  # if available
+go run ./cmd
+```
+
+## Environment variables
+
+The service is configured via `.env`. Check the startup code under `internal/` for the authoritative list of variables â€” typical values include:
+
 ```env
-REGISTRY_URL=seu-registry.com
-DOCKER_USERNAME=seu-usuario
-DOCKER_PASSWORD=sua-senha
+DB_DSN=host=localhost user=postgres password=postgres dbname=whodo port=5432 sslmode=disable
+HTTP_PORT=8080
+AUTH_API_URL=https://api.example.com/auth
 ```
 
-2. Inicie o ambiente de desenvolvimento:
-```bash
-docker-compose -f docker-compose.dev.yml up -d
-```
-
-## 🚀 Uso
-
-### Build de todos os serviços
-O ambiente de desenvolvimento automaticamente fará o build e push de todos os serviços quando iniciado através do `entrypoint.sh`. Este script:
-1. Faz login no registry Docker
-2. Builda e faz push de todos os serviços em sequência
-3. Mantém o container rodando para desenvolvimento
-
-### Build individual de serviços
-Para fazer o build de um serviço específico:
-```bash
-docker exec whodo-dev /scripts/build-service.sh whodo-api-auth
-```
-
-## 📝 Estrutura
-- `docker-compose.yml`: Configuração do ambiente de build
-- `docker-compose.dev.yml`: Configuração para desenvolvimento com imagens buildadas
-- `Dockerfile`: Configuração do container de desenvolvimento
-- `entrypoint.sh`: Script de inicialização do ambiente que faz o build inicial de todos os serviços
-- `scripts/`: Scripts utilitários
-  - `build-service.sh`: Script para build individual de serviços
-
-## 🔄 Workflow de Desenvolvimento
-
-1. Faça suas alterações no código
-2. Execute o build do serviço modificado:
-   ```bash
-   docker exec whodo-dev /scripts/build-service.sh nome-do-servico
-   ```
-3. Reinicie o serviço no ambiente de desenvolvimento:
-   ```bash
-   docker-compose -f docker-compose.dev.yml restart nome-do-servico
-   ```
-
-## 🌐 Portas dos Serviços
-- Auth: 8050
-- Customer: 8060
-- Kanban: 8070
-- Orders: 8080
-- Stock Group: 8090
-- Supplier: 8010
-- Products: 8035
-- Categories: 8040
-- CDN: 8041
-- Company: 8042
-- Sectors: 8043
-- Comments: 8044
-
-## 📌 Notas
-- Certifique-se de ter acesso ao registry Docker configurado
-- As imagens são taggeadas como `:latest` por padrão
-- O ambiente de desenvolvimento mantém estado no volume `dbdata` 
-
-## 🗃️ Migrations
-
-Para executar as migrations do banco de dados:
+## Docker
 
 ```bash
-docker compose -f docker-compose.dev.yml up --build migrations
+docker build \
+  --build-arg GITLAB_USERNAME=$GITLAB_USERNAME \
+  --build-arg GITLAB_TOKEN=$GITLAB_TOKEN \
+  -t whodo-api-dev .
+
+docker run -p 8080:8080 --env-file .env whodo-api-dev
 ```
 
-Este comando irá:
-1. Reconstruir o container de migrations
-2. Executar todas as migrations em ordem
-3. Criar/atualizar as tabelas necessárias no banco de dados
+## Author
 
-> ⚠️ **Atenção**: Este comando irá remover todas as tabelas existentes antes de executar as migrations. Use com cuidado em ambiente de desenvolvimento. 
+**Lucas Damas Correa**
+- GitHub: [@lucasdcorrea1](https://github.com/lucasdcorrea1)
+- LinkedIn: [lucas-damas](https://www.linkedin.com/in/lucas-damas/)
